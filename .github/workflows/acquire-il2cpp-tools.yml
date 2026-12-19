@@ -88,13 +88,38 @@ jobs:
           split -b 180M -d -a 2 bundle/ghidra/ghidra_12.2_PUBLIC_20261016.zip bundle/ghidra/ghidra.part.
           sha256sum bundle/ghidra/ghidra.part.* | tee bundle/ghidra/PARTS.sha256
 
-      - name: Upload Ghidra parts
+      - name: Upload Ghidra part 00
         uses: actions/upload-artifact@v4
         with:
-          name: ghidra-12.2-parts
-          path: |
-            bundle/ghidra/ghidra.part.*
-            bundle/ghidra/PARTS.sha256
+          name: ghidra-12.2-part-00
+          path: bundle/ghidra/ghidra.part.00
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+
+      - name: Upload Ghidra part 01
+        uses: actions/upload-artifact@v4
+        with:
+          name: ghidra-12.2-part-01
+          path: bundle/ghidra/ghidra.part.01
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+
+      - name: Upload Ghidra part 02
+        uses: actions/upload-artifact@v4
+        with:
+          name: ghidra-12.2-part-02
+          path: bundle/ghidra/ghidra.part.02
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+
+      - name: Upload Ghidra part 03
+        uses: actions/upload-artifact@v4
+        with:
+          name: ghidra-12.2-part-03
+          path: bundle/ghidra/ghidra.part.03
           if-no-files-found: error
           retention-days: 30
           compression-level: 0
