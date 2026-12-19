@@ -1,0 +1,27 @@
+name: Research repository checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate research structure
+        run: |
+          test -s README.md
+          test -s docs/recon-baseline.md
+          grep -q "The Pirate: Caribbean Hunt" README.md
+          grep -q "Ограничения интерпретации" docs/recon-baseline.md
+          if find . -type f \( -iname '*.apk' -o -iname '*.xapk' -o -iname '*.aab' \) | grep -q .; then
+            echo 'Unexpected game package found in public repository.' >&2
+            exit 1
+          fi
