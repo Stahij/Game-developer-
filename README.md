@@ -1,26 +1,31 @@
-# Port Royale 2 — Android Port
+# The Pirate: Caribbean Hunt — техническое исследование
 
-Research and native Android reimplementation project for Port Royale 2.
+Репозиторий предназначен для анализа оригинальной игры **The Pirate: Caribbean Hunt** и модифицированной сборки, сопоставления их структуры и поведения, а также документирования результатов реверс-инжиниринга.
 
-## Development status
+## Цели
 
-The repository is being initialized. The first milestone is a reproducible Android build and a native C++ engine bootstrap. Original game assets are not stored in this repository.
+- Исследовать оригинальный XAPK и модифицированный APK.
+- Сопоставить состав APK/XAPK, Unity-ресурсы, IL2CPP-библиотеки и metadata.
+- Выявить отличия между оригиналом и модификацией и определить, какие изменения подтверждаются бинарным анализом.
+- Восстановить доступные объявления типов, методов, полей и игровых систем из IL2CPP metadata.
+- Отделять подтверждённые факты от гипотез; не выдавать имена методов за восстановленный исходный код.
+- Подготовить воспроизводимые инструменты анализа и отчёты.
 
-## Goals
+## Структура
 
-- Inspect the original Windows installer and document its actual contents.
-- Extract and document game resource formats where legally permitted.
-- Build a native Android runtime with Kotlin, Jetpack Compose, C++ and the Android NDK.
-- Reimplement game systems incrementally, validating behavior against the original game.
+- `docs/` — технические отчёты, выводы и ограничения.
+- `tools/` — скрипты анализа, не содержащие игровых бинарных файлов.
+- `samples/` — только небольшие синтетические тестовые данные, созданные для проекта.
+- `.github/workflows/` — автоматические проверки скриптов и документации.
 
-## Important distinction
+## Исходные файлы
 
-This project targets a native Android implementation. Running the Windows executable through Wine/Winlator is not considered a native port.
+Коммерческие APK/XAPK, игровые библиотеки, Unity-ресурсы и другие защищённые авторским правом материалы в публичный репозиторий не загружаются. Они анализируются локально из законно полученных копий. В репозитории хранятся только инструменты, метаданные отчётов и результаты, допустимые к публикации.
 
-## Build
+## Точность выводов
 
-The Android debug APK is built by GitHub Actions. See `.github/workflows/android-build.yml` after the CI bootstrap milestone is committed.
+Наличие метода или поля в IL2CPP metadata подтверждает объявление соответствующего символа, но само по себе не раскрывает реализацию метода. Для выводов о поведении требуются анализ машинного кода, ссылки на вызовы и/или проверяемые наблюдения.
 
-## Asset policy
+## Статус
 
-Do not commit the commercial installer, executable, proprietary game archives, or other copyrighted game assets. Store them privately and use local/authorized CI inputs for analysis.
+Начальная веха: зафиксировать корректную область проекта, исходные наблюдения и воспроизводимую структуру исследования.
