@@ -1,0 +1,90 @@
+name: Acquire Unity IL2CPP analysis tools
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [the-pirate-apk-decompilation]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Download Unity 6 compatible Il2CppDumper
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p bundle/il2cppdumper
+          curl --fail --location --retry 3 \
+            https://github.com/XiaoNetwork-Astral/Il2CppDumper-Pro/releases/download/v6.7.48/Il2CppDumper-net8-v6.7.48.zip \
+            --output bundle/il2cppdumper/Il2CppDumper-net8-v6.7.48.zip
+          echo "4790513236fa7310d9479b681d9fc24f441cd8ae9c37ea71bd56d700322c9164  bundle/il2cppdumper/Il2CppDumper-net8-v6.7.48.zip" | sha256sum --check
+          mkdir bundle/il2cppdumper/unpacked
+          unzip -q bundle/il2cppdumper/Il2CppDumper-net8-v6.7.48.zip -d bundle/il2cppdumper/unpacked
+          find bundle/il2cppdumper/unpacked -maxdepth 2 -type f -printf '%p\n' | head -30
+
+      - name: Download Cpp2IL Linux release
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p bundle/cpp2il
+          curl --fail --location --retry 3 \
+            https://github.com/SamboyCoding/Cpp2IL/releases/download/2022.0.7/Cpp2IL-2022.0.7-Linux \
+            --output bundle/cpp2il/Cpp2IL-2022.0.7-Linux
+          chmod +x bundle/cpp2il/Cpp2IL-2022.0.7-Linux
+          sha256sum bundle/cpp2il/Cpp2IL-2022.0.7-Linux | tee bundle/cpp2il/SHA256SUMS
+          bundle/cpp2il/Cpp2IL-2022.0.7-Linux --help
+
+      - name: Download official Ghidra release
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p bundle/ghidra
+          curl --fail --location --retry 3 \
+            https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.2_build/ghidra_12.2_PUBLIC_20261016.zip \
+            --output bundle/ghidra/ghidra_12.2_PUBLIC_20261016.zip
+          echo "2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67  bundle/ghidra/ghidra_12.2_PUBLIC_20261016.zip" | sha256sum --check
+          unzip -Z1 bundle/ghidra/ghidra_12.2_PUBLIC_20261016.zip | head -20
+
+      - name: Record tool versions and provenance
+        shell: bash
+        run: |
+          cat > bundle/TOOLCHAIN.txt <<'EOF'
+          Unity IL2CPP analysis toolchain
+          Il2CppDumper-Pro v6.7.48 (net8): Unity 6 metadata v39 support.
+          Official upstream: https://github.com/XiaoNetwork-Astral/Il2CppDumper-Pro
+          Verified SHA-256: 4790513236fa7310d9479b681d9fc24f441cd8ae9c37ea71bd56d700322c9164
+
+          Cpp2IL 2022.0.7 Linux release.
+          Official upstream: https://github.com/SamboyCoding/Cpp2IL
+          SHA-256 is recorded in cpp2il/SHA256SUMS after download.
+
+          Ghidra 12.2 PUBLIC (official NSA release).
+          Official upstream: https://github.com/NationalSecurityAgency/ghidra
+          Verified SHA-256: 2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67
+          Requires 64-bit JDK 25.
+          EOF
+
+      - name: Upload IL2CPP tools
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-il2cpp-tools
+          path: bundle/
+          if-no-files-found: error
+          retention-days: 30
