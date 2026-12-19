@@ -1,0 +1,71 @@
+name: Acquire Android reverse-engineering tools
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [the-pirate-apk-decompilation]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Download and verify JADX
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            https://github.com/skylot/jadx/releases/download/v1.5.7/jadx-1.5.7.zip \
+            --output jadx-1.5.7.zip
+          echo "1755e4242ade71a077438723689f404079592ec7764a3a0572f98fef94ebcbf3  jadx-1.5.7.zip" | sha256sum --check
+          mkdir -p tools-bundle/jadx
+          unzip -q jadx-1.5.7.zip -d tools-bundle/jadx
+          chmod +x tools-bundle/jadx/bin/jadx tools-bundle/jadx/bin/jadx-gui
+
+      - name: Download and verify Apktool
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            https://github.com/iBotPeaches/Apktool/releases/download/v3.0.3/apktool_3.0.3.jar \
+            --output tools-bundle/apktool_3.0.3.jar
+          echo "dbf930b076c6b9be08d57c449cacefc3bdd6b71ebd59b3066fc0e1f5b14f9423  tools-bundle/apktool_3.0.3.jar" | sha256sum --check
+
+      - name: Verify toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          java -version
+          tools-bundle/jadx/bin/jadx --version
+          java -jar tools-bundle/apktool_3.0.3.jar --version
+
+      - name: Package verified tools
+        run: |
+          cat > tools-bundle/README.txt <<'EOF'
+          Verified Android reverse-engineering toolchain
+          JADX 1.5.7 — https://github.com/skylot/jadx
+          Apktool 3.0.3 — https://github.com/iBotPeaches/Apktool
+          Both archives were SHA-256 verified during the workflow.
+          Java 21 is required to run the tools.
+          EOF
+          cd tools-bundle
+          zip -qr ../android-re-tools-linux.zip .
+
+      - name: Upload verified tool bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-re-tools-linux
+          path: android-re-tools-linux.zip
+          if-no-files-found: error
+          retention-days: 30
