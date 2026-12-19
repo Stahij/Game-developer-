@@ -15,10 +15,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile analysis tools
+        run: python -m compileall -q tools tests
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
       - name: Validate research structure
         run: |
           test -s README.md
           test -s docs/recon-baseline.md
+          test -s tools/elf_compare.py
           grep -q "The Pirate: Caribbean Hunt" README.md
           grep -q "Ограничения интерпретации" docs/recon-baseline.md
           if find . -type f \( -iname '*.apk' -o -iname '*.xapk' -o -iname '*.aab' \) | grep -q .; then
