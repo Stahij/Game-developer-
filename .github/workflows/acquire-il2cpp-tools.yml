@@ -81,6 +81,24 @@ jobs:
           Requires 64-bit JDK 25.
           EOF
 
+      - name: Split Ghidra archive for reliable artifact transfer
+        shell: bash
+        run: |
+          set -euo pipefail
+          split -b 180M -d -a 2 bundle/ghidra/ghidra_12.2_PUBLIC_20261016.zip bundle/ghidra/ghidra.part.
+          sha256sum bundle/ghidra/ghidra.part.* | tee bundle/ghidra/PARTS.sha256
+
+      - name: Upload Ghidra parts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ghidra-12.2-parts
+          path: |
+            bundle/ghidra/ghidra.part.*
+            bundle/ghidra/PARTS.sha256
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+
       - name: Upload IL2CPP tools
         uses: actions/upload-artifact@v4
         with:
