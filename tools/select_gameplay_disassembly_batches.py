@@ -46,7 +46,7 @@ def main() -> None:
             if count < args.min_methods:
                 continue
             selected.append({
-                "class": owner, "class_prefix": owner + "$", "method_records": count,
+                "class": owner, "class_prefix": owner + "$$", "method_records": count,
                 "min_address": hex(min(addresses[owner])) if addresses[owner] else None,
                 "max_address": hex(max(addresses[owner])) if addresses[owner] else None,
                 "sample_methods": samples[owner],
