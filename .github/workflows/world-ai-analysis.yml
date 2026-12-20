@@ -6,6 +6,7 @@ on:
     paths:
       - "tools/recover_world_ai.py"
       - "docs/original-world-ai-subsystem-stage8.md"
+      - "docs/original-world-ai-native-analysis-stage9.md"
       - ".github/workflows/world-ai-analysis.yml"
   workflow_dispatch:
 jobs:
