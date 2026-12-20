@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a non-overlapping global IL2CPP method coverage map from script.json."""
+"""Build a non-overlapping IL2CPP method inventory from Il2CppDumper script.json."""
 from __future__ import annotations
 import argparse, collections, csv, json, re
 from pathlib import Path
@@ -16,72 +16,60 @@ RULES = [
 ]
 FRAMEWORK = ("System", "Microsoft", "UnityEngine", "UnityEditor", "Google", "Facebook", "Firebase", "PlayFab", "Newtonsoft", "TMPro", "DG.")
 
-def split_name(symbol: str):
-    left = symbol.split("$$", 1)[0]
-    parts = left.split(".")
-    owner = parts[-2] if len(parts) > 1 else parts[0]
-    namespace = ".".join(parts[:-2]) if len(parts) > 2 else (parts[0] if len(parts) == 2 else "")
-    return owner, namespace
+def split_symbol(symbol: str) -> tuple[str, str]:
+    declaration = symbol.split("$$", 1)[0].rsplit(":", 1)[-1]
+    parts = declaration.split(".")
+    return (parts[-1] if parts else "", ".".join(parts[:-1]))
 
-def owner_from_name(name: str) -> str:\n    return name.split("$", 1)[0].rsplit(".", 1)[-1]\n\ndef classify(name: str, namespace: str) -> str:
-    if namespace.startswith(FRAMEWORK) or name.startswith(FRAMEWORK):
+def classify(owner: str, namespace: str) -> str:
+    qualified = (namespace + "." + owner).strip(".")
+    if namespace.startswith(FRAMEWORK) or owner.startswith(FRAMEWORK):
         return "framework_or_sdk"
-    full = (namespace + "." + owner_from_name(name)).strip(".")
     for category, patterns in RULES:
-        if any(re.search(pattern, full, re.I) for pattern in patterns):
+        if any(re.search(pattern, qualified, re.I) for pattern in patterns):
             return category
-    if namespace.startswith(("HNG", "Homenet", "HomeNet")) or re.search(r"pirate|homenet|hng", full, re.I):
+    if namespace.startswith(("HNG", "Homenet", "HomeNet")) or re.search(r"pirate|homenet|hng", qualified, re.I):
         return "game_other_or_vendor"
     return "unclassified"
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("script_json", type=Path)
-    parser.add_argument("--out", type=Path, required=True)
-    args = parser.parse_args()
-    data = json.loads(args.script_json.read_text(encoding="utf-8"))
-    methods = data.get("ScriptMethod", [])
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("script_json", type=Path)
+    ap.add_argument("--out", type=Path, required=True)
+    args = ap.parse_args()
+    payload = json.loads(args.script_json.read_text(encoding="utf-8"))
+    methods = payload.get("ScriptMethod")
+    if not isinstance(methods, list):
+        raise ValueError("missing ScriptMethod array")
     args.out.mkdir(parents=True, exist_ok=True)
-    counts = collections.Counter()
-    classes = collections.defaultdict(collections.Counter)
-    namespaces = collections.defaultdict(collections.Counter)
-    rows = []
+    counts, classes, namespaces = collections.Counter(), collections.defaultdict(collections.Counter), collections.defaultdict(collections.Counter)
+    rows, unique_symbols, addresses = [], set(), 0
     for method in methods:
         symbol = method.get("Name", "")
-        owner, namespace = split_name(symbol)
-        category = classify(symbol, namespace)
+        owner, namespace = split_symbol(symbol)
+        category = classify(owner, namespace)
+        address = method.get("Address", 0)
+        addresses += bool(address)
+        unique_symbols.add(symbol)
         counts[category] += 1
-        classes[category][owner] += 1
-        namespaces[category][namespace] += 1
-        rows.append((f"0x{int(method.get('Address', 0)):X}", category, namespace, owner,
-                     symbol, method.get("Signature", ""), method.get("TypeSignature", "")))
-    rows.sort(key=lambda row: (row[1], row[2], row[3], row[4], row[0]))
+        classes[category][(namespace, owner)] += 1
+        namespaces[category][namespace or "(global)"] += 1
+        rows.append((f"0x{int(address):X}", category, namespace, owner, symbol, method.get("Signature", ""), method.get("TypeSignature", "")))
+    rows.sort(key=lambda r: (r[1], r[2], r[3], r[4], r[0]))
     with (args.out / "method-coverage.tsv").open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.writer(stream, delimiter="\\t", lineterminator="\\n")
-        writer.writerow(["rva", "category", "namespace", "class_guess", "symbol", "signature", "type_signature"])
+        writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
+        writer.writerow(("rva", "category", "namespace", "class_guess", "symbol", "signature", "type_signature"))
         writer.writerows(rows)
     total = len(methods)
-    summary = {
-        "method_records": total,
-        "with_native_address": sum(bool(method.get("Address")) for method in methods),
-        "unique_symbols": len({method.get("Name", "") for method in methods}),
-        "classification_is_heuristic": True,
-        "categories": {},
-    }
+    summary = {"method_records": total, "with_native_address": addresses, "unique_symbols": len(unique_symbols), "classification_is_heuristic": True, "categories": {}}
     for category, count in sorted(counts.items()):
         summary["categories"][category] = {
-            "method_records": count,
-            "share_percent": round(count * 100 / total, 2) if total else 0,
-            "distinct_class_guesses": len(classes[category]),
-            "top_classes": [{"class": name, "methods": amount} for name, amount in classes[category].most_common(30)],
-            "top_namespaces": [{"namespace": name or "(global)", "methods": amount}
-                               for name, amount in namespaces[category].most_common(20)],
-        }
-    (args.out / "coverage-summary.json").write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
-    print(json.dumps({"method_records": total,
-                      "categories": {key: value["method_records"] for key, value in summary["categories"].items()}},
-                     ensure_ascii=False, indent=2))
+            "method_records": count, "share_percent": round(count * 100 / total, 2) if total else 0,
+            "distinct_classes": len(classes[category]),
+            "top_classes": [{"namespace": ns, "class": name, "methods": amount} for (ns, name), amount in classes[category].most_common(30)],
+            "top_namespaces": [{"namespace": ns, "methods": amount} for ns, amount in namespaces[category].most_common(20)]}
+    (args.out / "coverage-summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"method_records": total, "with_native_address": addresses, "categories": {k: v["method_records"] for k, v in summary["categories"].items()}}, ensure_ascii=False, indent=2))
 
 if __name__ == "__main__":
     main()
