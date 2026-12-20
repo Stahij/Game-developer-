@@ -8,6 +8,7 @@ on:
       - "tools/audit_world_ai_control_flow.py"
       - "docs/original-world-ai-control-flow-stage10.md"
       - "docs/original-world-ai-control-flow-stage11.md"
+      - "docs/original-world-ai-coroutines-settlement-stage12.md"
       - "docs/original-world-ai-subsystem-stage8.md"
       - "docs/original-world-ai-native-analysis-stage9.md"
       - ".github/workflows/world-ai-analysis.yml"
