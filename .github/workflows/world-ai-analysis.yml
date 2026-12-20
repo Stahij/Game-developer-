@@ -11,7 +11,7 @@ on:
       - "tools/resolve_il2cpp_calls_full_metadata.py"
       - "tools/select_gameplay_disassembly_batches.py"
       - "docs/original-gameplay-batch-expansion-stage30.md"
-      - "docs/original-native-callgraph-full-metadata-stage29.md"
+      - "docs/original-native-callgraph-full-metadata-stage29.md"\n      - "docs/original-native-callgraph-resolver-stage33.md"
       - "docs/original-native-callgraph-stage28.md"
       - "tools/audit_world_ai_control_flow.py"
       - "docs/original-global-coverage-stage25.md"
