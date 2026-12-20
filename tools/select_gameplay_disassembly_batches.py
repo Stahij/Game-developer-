@@ -34,18 +34,19 @@ def main() -> None:
                 continue
             if not owner:
                 continue
-            counts[owner] += 1
-            if len(samples[owner]) < 8:
-                samples[owner].append(symbol)
+            class_prefix = f"{namespace}.{owner}" if namespace else owner
+            counts[class_prefix] += 1
+            if len(samples[class_prefix]) < 8:
+                samples[class_prefix].append(symbol)
             address = method.get("Address", 0)
             if isinstance(address, int) and address:
-                addresses[owner].append(address)
+                addresses[class_prefix].append(address)
         selected = []
         for owner, count in counts.most_common():
             if count < args.min_methods:
                 continue
             selected.append({
-                "class": owner, "method_records": count,
+                "class": owner, "class_prefix": owner + "$", "method_records": count,
                 "min_address": hex(min(addresses[owner])) if addresses[owner] else None,
                 "max_address": hex(max(addresses[owner])) if addresses[owner] else None,
                 "sample_methods": samples[owner],
