@@ -8,6 +8,8 @@ on:
       - "tools/build_global_coverage.py"
       - "tools/batch_il2cpp_disassembly.py"
       - "tools/extract_il2cpp_callgraph.py"
+      - "tools/resolve_il2cpp_calls_full_metadata.py"
+      - "docs/original-native-callgraph-full-metadata-stage29.md"
       - "docs/original-native-callgraph-stage28.md"
       - "tools/audit_world_ai_control_flow.py"
       - "docs/original-global-coverage-stage25.md"
@@ -41,7 +43,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile analysis tools
-        run: python -m py_compile tools/recover_world_ai.py tools/build_global_coverage.py tools/batch_il2cpp_disassembly.py tools/extract_il2cpp_callgraph.py
+        run: python -m py_compile tools/recover_world_ai.py tools/build_global_coverage.py tools/batch_il2cpp_disassembly.py tools/extract_il2cpp_callgraph.py tools/resolve_il2cpp_calls_full_metadata.py
       - name: Validate committed report
         run: |
           test -s docs/original-world-ai-subsystem-stage8.md
