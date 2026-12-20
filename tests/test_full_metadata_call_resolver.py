@@ -27,19 +27,19 @@ class FullMetadataResolverTests(unittest.TestCase):
             {"Name": "C$$Unique", "Address": 8192},
         ]}
         disassembly = """## Caller$$Go @ 0x3000
-  3000: 94000400 bl 0x4000
+  3000: 94000400 bl 0x1000
   3004: 940002ff bl 0x2000
   3008: 940003fe bl 0x3000
 """
         edges, summary = analyze(metadata, disassembly)
         self.assertEqual([edge["classification"] for edge in edges], [
-            "ambiguous_metadata_address", "non_metadata_target", "non_metadata_target"
+            "ambiguous_metadata_address", "metadata_method", "non_metadata_target"
         ])
         self.assertEqual(json.loads(edges[0]["target_method_candidates"]), ["A$$Run", "B$$Run"])
         self.assertEqual(edges[0]["target_method"], "")
         self.assertEqual(summary["metadata_duplicate_address_count"], 1)
         self.assertEqual(summary["unique_ambiguous_metadata_targets"], 1)
-        self.assertEqual(summary["unique_non_metadata_targets"], 2)
+        self.assertEqual(summary["unique_non_metadata_targets"], 1)
 
     def test_unique_metadata_target_and_selected_batch_classification(self):
         metadata = {"ScriptMethod": [
