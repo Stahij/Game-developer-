@@ -34,7 +34,8 @@ on:
       - "docs/original-world-ai-quest-content-pipeline-stage24.md"
       - "docs/original-world-ai-subsystem-stage8.md"
       - "docs/original-world-ai-native-analysis-stage9.md"
-      - "tests/test_gameplay_batch_selector.py"\n      - ".github/workflows/world-ai-analysis.yml"
+      - "tests/test_gameplay_batch_selector.py"
+      - ".github/workflows/world-ai-analysis.yml"
   workflow_dispatch:
 jobs:
   validate-analysis:
@@ -45,7 +46,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile analysis tools
-        run: python -m py_compile tools/recover_world_ai.py tools/build_global_coverage.py tools/batch_il2cpp_disassembly.py tools/extract_il2cpp_callgraph.py tools/resolve_il2cpp_calls_full_metadata.py
+        run: python -m py_compile tools/recover_world_ai.py tools/build_global_coverage.py tools/batch_il2cpp_disassembly.py tools/extract_il2cpp_callgraph.py tools/resolve_il2cpp_calls_full_metadata.py tools/select_gameplay_disassembly_batches.py
       - name: Validate committed report
         run: |
           test -s docs/original-world-ai-subsystem-stage8.md
@@ -56,4 +57,5 @@ jobs:
           test -s tools/batch_il2cpp_disassembly.py
           test -s tools/select_gameplay_disassembly_batches.py
           test -s docs/original-gameplay-batch-expansion-stage30.md
-          test -s docs/original-global-coverage-stage26.md\n          python -m unittest discover -s tests -p 'test_*.py' -v
+          test -s docs/original-global-coverage-stage26.md
+          python -m unittest discover -s tests -p 'test_*.py' -v
