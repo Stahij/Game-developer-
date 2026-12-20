@@ -23,10 +23,10 @@ def split_name(symbol: str):
     namespace = ".".join(parts[:-2]) if len(parts) > 2 else (parts[0] if len(parts) == 2 else "")
     return owner, namespace
 
-def classify(name: str, namespace: str) -> str:
+def owner_from_name(name: str) -> str:\n    return name.split("$", 1)[0].rsplit(".", 1)[-1]\n\ndef classify(name: str, namespace: str) -> str:
     if namespace.startswith(FRAMEWORK) or name.startswith(FRAMEWORK):
         return "framework_or_sdk"
-    full = (namespace + "." + name)
+    full = (namespace + "." + owner_from_name(name)).strip(".")
     for category, patterns in RULES:
         if any(re.search(pattern, full, re.I) for pattern in patterns):
             return category
