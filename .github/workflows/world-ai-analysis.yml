@@ -18,6 +18,7 @@ on:
       - "docs/original-world-ai-factions-ships-targeting-stage19.md"
       - "docs/original-world-ai-faction-fleet-rules-stage20.md"
       - "docs/original-world-ai-integrated-factions-fleets-missions-stage21.md"
+      - "docs/original-world-ai-openworld-population-jobs-integration-stage22.md"
       - "docs/original-world-ai-subsystem-stage8.md"
       - "docs/original-world-ai-native-analysis-stage9.md"
       - ".github/workflows/world-ai-analysis.yml"
