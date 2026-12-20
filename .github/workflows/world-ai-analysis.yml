@@ -34,7 +34,7 @@ on:
       - "docs/original-world-ai-quest-content-pipeline-stage24.md"
       - "docs/original-world-ai-subsystem-stage8.md"
       - "docs/original-world-ai-native-analysis-stage9.md"
-      - "tests/test_gameplay_batch_selector.py"
+      - "tests/test_gameplay_batch_selector.py"\n      - "tests/test_full_metadata_call_resolver.py"
       - ".github/workflows/world-ai-analysis.yml"
   workflow_dispatch:
 jobs:
