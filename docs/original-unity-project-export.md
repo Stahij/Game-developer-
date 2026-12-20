@@ -17,7 +17,7 @@ AssetRipper 2.0.0 recognized the Android game structure, Unity version `6000.3.2
 
 - Exported Unity project: `/mnt/data/original_xapk/AssetRipperExportIL2CPP/ExportedProject`.
 - AssetRipper reported 2,722 export items and completed the export.
-- Exported Assets directory: 6,642 files including .meta files; 3,388 payload files excluding .meta; approximately 194 MiB.
+- Exported Assets directory: 6,642 files including .meta files; 3,388 payload files excluding .meta; 180,629,951 bytes (about 172 MiB).
 - 9 Unity scenes.
 - 228 prefabs.
 - 90 ship prefabs under `Resources/ships`.
@@ -26,6 +26,7 @@ AssetRipper 2.0.0 recognized the Android game structure, Unity version `6000.3.2
 - 332 exported audio files (OGG/WAV).
 - 25 text/config files under the TextAsset category.
 - 511 C# files in the reconstructed Assembly-CSharp script directory.
+- Main exported categories: 930 meshes, 451 materials, 149 textures, 59 AudioClip-category files, 968 Resources-category files, and 184 plugin files.
 
 ## Build scenes and order
 
