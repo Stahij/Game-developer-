@@ -5,11 +5,11 @@ on:
       - the-pirate-apk-decompilation
     paths:
       - "tools/recover_world_ai.py"
-      - "tools/build_global_coverage.py"tools/build_global_coverage.py"
+      - "tools/build_global_coverage.py"
       - "tools/batch_il2cpp_disassembly.py"
-      - "docs/original-global-coverage-stage26.md"
-      - "docs/original-global-coverage-stage25.md"
       - "tools/audit_world_ai_control_flow.py"
+      - "docs/original-global-coverage-stage25.md"
+      - "docs/original-global-coverage-stage26.md"
       - "docs/original-world-ai-control-flow-stage10.md"
       - "docs/original-world-ai-control-flow-stage11.md"
       - "docs/original-world-ai-coroutines-settlement-stage12.md"
@@ -45,4 +45,4 @@ jobs:
           grep -q "OpenWorldGenerator" docs/original-world-ai-subsystem-stage8.md
           grep -q "ShipAI" docs/original-world-ai-subsystem-stage8.md
           grep -q "ShipsManager" docs/original-world-ai-subsystem-stage8.md
-          test "$(grep -c '^| `0x' docs/original-world-ai-subsystem-stage8.md)" -ge 500
+          test "$(grep -c '^| \`0x' docs/original-world-ai-subsystem-stage8.md)" -ge 500
