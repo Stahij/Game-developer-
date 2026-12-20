@@ -12,6 +12,7 @@ on:
       - "docs/original-world-ai-coroutines-settlement-stage13.md"
       - "docs/original-world-ai-town-island-generation-stage14.md"
       - "docs/original-world-ai-field-mapping-stage15.md"
+      - "docs/original-world-ai-island-heightfield-stage16.md"
       - "docs/original-world-ai-subsystem-stage8.md"
       - "docs/original-world-ai-native-analysis-stage9.md"
       - ".github/workflows/world-ai-analysis.yml"
