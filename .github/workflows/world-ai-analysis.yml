@@ -5,7 +5,9 @@ on:
       - the-pirate-apk-decompilation
     paths:
       - "tools/recover_world_ai.py"
-      - "tools/build_global_coverage.py"\n      - "tools/batch_il2cpp_disassembly.py"\n      - "docs/original-global-coverage-stage26.md"
+      - "tools/build_global_coverage.py"tools/build_global_coverage.py"
+      - "tools/batch_il2cpp_disassembly.py"
+      - "docs/original-global-coverage-stage26.md"
       - "docs/original-global-coverage-stage25.md"
       - "tools/audit_world_ai_control_flow.py"
       - "docs/original-world-ai-control-flow-stage10.md"
