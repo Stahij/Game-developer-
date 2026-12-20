@@ -2,7 +2,7 @@ name: Research repository checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, the-pirate-apk-decompilation]
   pull_request:
     branches: [main]
 
@@ -28,6 +28,8 @@ jobs:
           test -s README.md
           test -s docs/recon-baseline.md
           test -s tools/elf_compare.py
+          test -s tools/apk_inventory.py
+          test -s docs/apk-decompilation-baseline.md
           grep -q "The Pirate: Caribbean Hunt" README.md
           grep -q "Ограничения интерпретации" docs/recon-baseline.md
           if find . -type f \( -iname '*.apk' -o -iname '*.xapk' -o -iname '*.aab' \) | grep -q .; then

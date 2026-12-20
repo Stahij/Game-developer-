@@ -1,0 +1,43 @@
+name: Acquire AssetRipper for original Unity assets
+
+on:
+  push:
+    branches: [main, the-pirate-apk-decompilation]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download official AssetRipper Linux x64 release
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p tools/assetripper
+          curl --fail --location --retry 3 \
+            https://github.com/AssetRipper/AssetRipper/releases/download/2.0.0/AssetRipper_linux_x64.tar.xz \
+            -o /tmp/AssetRipper_linux_x64.tar.xz
+          tar -tJf /tmp/AssetRipper_linux_x64.tar.xz > /tmp/assetripper-files.txt
+          tar -xJf /tmp/AssetRipper_linux_x64.tar.xz -C tools/assetripper
+          printf 'AssetRipper release: 2.0.0\n' > tools/assetripper/TOOL-VERSION.txt
+          sha256sum /tmp/AssetRipper_linux_x64.tar.xz > tools/assetripper/SHA256SUMS
+          find tools/assetripper -maxdepth 3 -type f -printf '%p\n' | sort > tools/assetripper/FILE-LIST.txt
+          find tools/assetripper -maxdepth 3 -type f -exec file {} \; > tools/assetripper/FILE-TYPES.txt
+          candidate="$(find tools/assetripper -maxdepth 3 -type f -perm /111 | head -n 1 || true)"
+          if [[ -n "$candidate" ]]; then
+            "$candidate" --help > tools/assetripper/CLI-HELP.txt 2>&1 || true
+          fi
+          test -s tools/assetripper/FILE-LIST.txt
+      - name: Package tool bundle
+        run: tar -czf /tmp/assetripper-linux-x64.tar.gz -C tools/assetripper .
+      - name: Upload AssetRipper tool bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: assetripper-linux-x64-2.0.0
+          path: /tmp/assetripper-linux-x64.tar.gz
+          if-no-files-found: error
+          retention-days: 14
