@@ -16,14 +16,13 @@ def main() -> None:
     metadata = json.loads(args.metadata.read_text(encoding="utf-8"))
     methods = metadata["ScriptMethod"]
     address_to_method = {int(item["Address"]): item["Name"] for item in methods if int(item["Address"]) != 0}
-    selected: dict[int, str] = {}
+    selected: dict[int, str] = {int(match.group(2), 16): match.group(1) for match in SECTION.finditer(args.disassembly.read_text(encoding="utf-8", errors="replace"))}
     current: tuple[int, str] | None = None
     edges: list[dict[str, object]] = []
     for line in args.disassembly.read_text(encoding="utf-8", errors="replace").splitlines():
         section = SECTION.match(line)
         if section:
             current = (int(section.group(2), 16), section.group(1))
-            selected[current[0]] = current[1]
             continue
         instruction = INSTRUCTION.match(line)
         if instruction and current:
