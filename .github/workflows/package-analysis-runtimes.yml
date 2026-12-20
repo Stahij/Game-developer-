@@ -1,0 +1,59 @@
+name: Package IL2CPP analysis runtimes
+
+on:
+  push:
+    branches: [the-pirate-apk-decompilation]
+    paths:
+      - .github/workflows/package-analysis-runtimes.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Install .NET 8 runtime
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Install JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Verify runtimes
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet --list-runtimes
+          java -version
+          echo "DOTNET_ROOT=$DOTNET_ROOT"
+          echo "JAVA_HOME=$JAVA_HOME"
+          test -x "$JAVA_HOME/bin/java"
+
+      - name: Package portable runtimes
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p runtime-bundle/dotnet runtime-bundle/jdk
+          cp -a "$DOTNET_ROOT/." runtime-bundle/dotnet/
+          cp -a "$JAVA_HOME/." runtime-bundle/jdk/
+          printf 'DOTNET_ROOT=dotnet\nJAVA_HOME=jdk\n' > runtime-bundle/ENVIRONMENT.txt
+          tar -czf analysis-runtimes-linux-x64.tar.gz runtime-bundle
+          sha256sum analysis-runtimes-linux-x64.tar.gz | tee analysis-runtimes-linux-x64.tar.gz.sha256
+
+      - name: Upload portable runtimes
+        uses: actions/upload-artifact@v4
+        with:
+          name: analysis-runtimes-linux-x64
+          path: |
+            analysis-runtimes-linux-x64.tar.gz
+            analysis-runtimes-linux-x64.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
