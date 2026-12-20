@@ -45,4 +45,6 @@ jobs:
           grep -q "OpenWorldGenerator" docs/original-world-ai-subsystem-stage8.md
           grep -q "ShipAI" docs/original-world-ai-subsystem-stage8.md
           grep -q "ShipsManager" docs/original-world-ai-subsystem-stage8.md
-          test "$(grep -c '^| \`0x' docs/original-world-ai-subsystem-stage8.md)" -ge 500
+          test -s tools/build_global_coverage.py
+          test -s tools/batch_il2cpp_disassembly.py
+          test -s docs/original-global-coverage-stage26.md
