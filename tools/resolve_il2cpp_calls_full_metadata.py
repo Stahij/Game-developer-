@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 
 SECTION = re.compile(r"^## (.+) @ 0x([0-9a-fA-F]+)$")
-INSTRUCTION = re.compile(r"^\\s*([0-9a-fA-F]+):\\s+[0-9a-fA-F]+\\s+bl\\s+0x([0-9a-fA-F]+)")
+INSTRUCTION = re.compile(r"^\s*([0-9a-fA-F]+):\s+[0-9a-fA-F]+\s+bl\s+0x([0-9a-fA-F]+)")
 
 
 def build_address_index(methods: list[dict[str, object]]) -> dict[int, list[str]]:
@@ -118,7 +118,7 @@ def main() -> None:
         writer.writeheader()
         writer.writerows(edges)
     (args.out / "full-metadata-call-graph-summary.json").write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
