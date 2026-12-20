@@ -15,6 +15,7 @@ on:
       - "docs/original-world-ai-island-heightfield-stage16.md"
       - "docs/original-world-ai-shore-generator-stage17.md"
       - "docs/original-world-ai-cross-subsystem-architecture-stage18.md"
+      - "docs/original-world-ai-factions-ships-targeting-stage19.md"
       - "docs/original-world-ai-subsystem-stage8.md"
       - "docs/original-world-ai-native-analysis-stage9.md"
       - ".github/workflows/world-ai-analysis.yml"
