@@ -9,6 +9,8 @@ on:
       - "tools/batch_il2cpp_disassembly.py"
       - "tools/extract_il2cpp_callgraph.py"
       - "tools/resolve_il2cpp_calls_full_metadata.py"
+      - "tools/select_gameplay_disassembly_batches.py"
+      - "docs/original-gameplay-batch-expansion-stage30.md"
       - "docs/original-native-callgraph-full-metadata-stage29.md"
       - "docs/original-native-callgraph-stage28.md"
       - "tools/audit_world_ai_control_flow.py"
@@ -52,4 +54,6 @@ jobs:
           grep -q "ShipsManager" docs/original-world-ai-subsystem-stage8.md
           test -s tools/build_global_coverage.py
           test -s tools/batch_il2cpp_disassembly.py
+          test -s tools/select_gameplay_disassembly_batches.py
+          test -s docs/original-gameplay-batch-expansion-stage30.md
           test -s docs/original-global-coverage-stage26.md
