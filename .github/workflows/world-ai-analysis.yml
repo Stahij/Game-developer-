@@ -1,0 +1,27 @@
+name: World AI subsystem inventory
+on:
+  push:
+    branches:
+      - the-pirate-apk-decompilation
+    paths:
+      - "tools/recover_world_ai.py"
+      - "docs/original-world-ai-subsystem-stage8.md"
+      - ".github/workflows/world-ai-analysis.yml"
+  workflow_dispatch:
+jobs:
+  validate-analysis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile recovery script
+        run: python -m py_compile tools/recover_world_ai.py
+      - name: Validate committed report
+        run: |
+          test -s docs/original-world-ai-subsystem-stage8.md
+          grep -q "OpenWorldGenerator" docs/original-world-ai-subsystem-stage8.md
+          grep -q "ShipAI" docs/original-world-ai-subsystem-stage8.md
+          grep -q "ShipsManager" docs/original-world-ai-subsystem-stage8.md
+          test "$(grep -c '^| `0x' docs/original-world-ai-subsystem-stage8.md)" -ge 500
